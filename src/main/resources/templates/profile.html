@@ -9,9 +9,12 @@
 <body>
 <main class="card profile-card" id="profile">
     <header class="profile-header">
-        <div class="avatar" id="profileAvatar" aria-label="Ảnh đại diện">
-            <img class="is-hidden" alt="Ảnh đại diện">
-            <span class="avatar-fallback">?</span>
+        <div class="avatar-container">
+            <div class="avatar" id="profileAvatar" aria-label="Ảnh đại diện">
+                <img class="is-hidden" alt="Ảnh đại diện">
+                <span class="avatar-fallback">?</span>
+            </div>
+            <button class="avatar-edit-button" id="editAvatar" type="button">Đổi ảnh</button>
         </div>
         <div class="profile-heading">
             <h1 id="profileName">Đang tải hồ sơ…</h1>
@@ -51,7 +54,10 @@
 
     <section class="profile-section" aria-labelledby="tokenHeading">
         <div class="section-heading">
-            <h2 id="tokenHeading">JWT Access Token</h2>
+            <div class="token-title">
+                <h2 id="tokenHeading">Nimbus JWT Token (HS256)</h2>
+                <span class="token-version-badge">Nimbus JOSE + JWT 9.47</span>
+            </div>
         </div>
         <div class="token-box">
             <code class="token-value" id="tokenValue"></code>
@@ -81,6 +87,42 @@
         </div>
     </section>
 </main>
+<div class="modal-backdrop is-hidden" id="logoutModal" role="presentation">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+        <div class="modal-icon modal-icon-danger" aria-hidden="true">!</div>
+        <h2 id="logoutModalTitle">Xác nhận đăng xuất</h2>
+        <p>Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc hiện tại không?</p>
+        <div class="modal-actions">
+            <button class="button button-secondary" id="cancelLogout" type="button">Hủy</button>
+            <button class="button button-danger" id="confirmLogout" type="button">Đăng xuất</button>
+        </div>
+    </section>
+</div>
+<div class="modal-backdrop is-hidden" id="avatarModal" role="presentation">
+    <section class="modal-card avatar-modal-card" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+        <h2 id="avatarModalTitle">Cập nhật ảnh đại diện</h2>
+        <p class="modal-description">Chọn ảnh từ thiết bị hoặc nhập đường dẫn ảnh.</p>
+        <div id="avatarModalAlert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+        <div class="avatar-preview-wrap">
+            <img class="avatar-preview is-hidden" id="avatarPreview" alt="Xem trước ảnh đại diện">
+            <span class="avatar-preview-fallback" id="avatarPreviewFallback">Ảnh xem trước</span>
+        </div>
+        <div class="form-field">
+            <label for="avatarFile">Chọn ảnh từ thiết bị</label>
+            <input class="file-input" id="avatarFile" type="file" accept="image/*">
+            <small class="field-help">Ảnh sẽ được thu nhỏ tối đa 256 × 256 px.</small>
+        </div>
+        <div class="avatar-or">hoặc</div>
+        <div class="form-field">
+            <label for="avatarUrl">Đường dẫn ảnh</label>
+            <input id="avatarUrl" type="url" inputmode="url" placeholder="https://example.com/avatar.jpg">
+        </div>
+        <div class="modal-actions">
+            <button class="button button-secondary" id="cancelAvatar" type="button">Hủy</button>
+            <button class="button button-primary" id="saveAvatar" type="button" disabled>Lưu ảnh đại diện</button>
+        </div>
+    </section>
+</div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="/js/mainjs.js"></script>
 </body>

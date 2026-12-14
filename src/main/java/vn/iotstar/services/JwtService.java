@@ -1,14 +1,21 @@
 package vn.iotstar.services;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JOSEObjectType;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jose.crypto.MACVerifier;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
 import java.util.Date;
-import javax.crypto.SecretKey;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import vn.iotstar.exceptions.JwtAuthenticationException;
 
 @Service
 public class JwtService {
@@ -19,39 +26,68 @@ public class JwtService {
     @Value("${security.jwt.access-expiration}")
     private long accessExpiration;
 
-    private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
-    }
-
     public String generateToken(UserDetails userDetails) {
         Date now = new Date();
-        return Jwts.builder()
+        JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
                 .subject(userDetails.getUsername())
-                .issuedAt(now)
-                .expiration(new Date(now.getTime() + accessExpiration))
-                .signWith(getSigningKey(), Jwts.SIG.HS256)
-                .compact();
+                .issuer("iotstar-jwt-nimbus")
+                .jwtID(UUID.randomUUID().toString())
+                .issueTime(now)
+                .expirationTime(new Date(now.getTime() + accessExpiration))
+                .build();
+
+        SignedJWT signedJWT = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.HS256)
+                        .type(JOSEObjectType.JWT)
+                        .build(),
+                claimsSet);
+        try {
+            signedJWT.sign(new MACSigner(getSecretKeyBytes()));
+            return signedJWT.serialize();
+        } catch (JOSEException exception) {
+            throw new JwtAuthenticationException("Không thể ký JWT.", exception);
+        }
     }
 
     public String extractUsername(String token) {
-        return extractAllClaims(token).getSubject();
+        return parseAndVerifyClaims(token).getSubject();
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        Claims claims = extractAllClaims(token);
-        return userDetails.getUsername().equals(claims.getSubject())
-                && claims.getExpiration().after(new Date());
+        JWTClaimsSet claimsSet = parseAndVerifyClaims(token);
+        return userDetails.getUsername().equals(claimsSet.getSubject());
     }
 
     public long getExpirationTime() {
         return accessExpiration;
     }
 
-    private Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+    private byte[] getSecretKeyBytes() {
+        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("JWT secret key phải có độ dài tối thiểu 32 byte.");
+        }
+        return keyBytes;
+    }
+
+    private JWTClaimsSet parseAndVerifyClaims(String token) {
+        try {
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            if (!JWSAlgorithm.HS256.equals(signedJWT.getHeader().getAlgorithm())) {
+                throw new JwtAuthenticationException("Thuật toán JWT không hợp lệ.");
+            }
+            if (!signedJWT.verify(new MACVerifier(getSecretKeyBytes()))) {
+                throw new JwtAuthenticationException("Chữ ký JWT không hợp lệ.");
+            }
+
+            JWTClaimsSet claimsSet = signedJWT.getJWTClaimsSet();
+            Date expirationTime = claimsSet.getExpirationTime();
+            if (expirationTime == null || !expirationTime.after(new Date())) {
+                throw new JwtAuthenticationException("JWT đã hết hạn.");
+            }
+            return claimsSet;
+        } catch (ParseException | JOSEException exception) {
+            throw new JwtAuthenticationException("JWT không đúng định dạng.", exception);
+        }
     }
 }

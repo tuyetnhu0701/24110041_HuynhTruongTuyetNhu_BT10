@@ -59,9 +59,47 @@
                 <span class="token-version-badge">Nimbus JOSE + JWT 9.47</span>
             </div>
         </div>
-        <div class="token-box">
-            <code class="token-value" id="tokenValue"></code>
-            <button class="button button-secondary" id="copyToken" type="button">Copy Token</button>
+        <div class="token-credential">
+            <span class="token-label">Access Token</span>
+            <div class="token-box">
+                <code class="token-value" id="accessTokenValue"></code>
+                <button class="button button-secondary copy-token" data-token="access" type="button">Copy</button>
+            </div>
+        </div>
+        <div class="token-credential">
+            <span class="token-label">Refresh Token</span>
+            <div class="token-box">
+                <code class="token-value" id="refreshTokenValue"></code>
+                <button class="button button-secondary copy-token" data-token="refresh" type="button">Copy</button>
+            </div>
+        </div>
+        <div class="token-actions">
+            <button class="button button-primary" id="refreshTokens" type="button">Refresh Token</button>
+            <button class="button button-danger" id="showRevokeAll" type="button">Revoke All</button>
+        </div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="tokenTableHeading">
+        <div class="section-heading">
+            <h2 id="tokenTableHeading">Quản lý Token trong Database (/auth/tokens)</h2>
+            <button class="button button-secondary" id="reloadTokens" type="button">Tải lại</button>
+        </div>
+        <div class="table-wrap">
+            <table class="users-table token-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Loại</th>
+                    <th>Token</th>
+                    <th>Trạng thái</th>
+                    <th>Hết hạn</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody id="tokenTableBody">
+                <tr><td class="empty-state" colspan="6">Đang tải token…</td></tr>
+                </tbody>
+            </table>
         </div>
     </section>
 
@@ -92,9 +130,22 @@
         <div class="modal-icon modal-icon-danger" aria-hidden="true">!</div>
         <h2 id="logoutModalTitle">Xác nhận đăng xuất</h2>
         <p>Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc hiện tại không?</p>
+        <div id="logoutModalAlert" class="alert is-hidden" role="alert" aria-live="polite"></div>
         <div class="modal-actions">
             <button class="button button-secondary" id="cancelLogout" type="button">Hủy</button>
             <button class="button button-danger" id="confirmLogout" type="button">Đăng xuất</button>
+        </div>
+    </section>
+</div>
+<div class="modal-backdrop is-hidden" id="revokeAllModal" role="presentation">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="revokeAllModalTitle">
+        <div class="modal-icon modal-icon-danger" aria-hidden="true">!</div>
+        <h2 id="revokeAllModalTitle">Thu hồi tất cả token?</h2>
+        <p>Toàn bộ Access Token và Refresh Token đang hoạt động sẽ bị thu hồi và bạn sẽ được đăng xuất.</p>
+        <div id="revokeAllModalAlert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+        <div class="modal-actions">
+            <button class="button button-secondary" id="cancelRevokeAll" type="button">Hủy</button>
+            <button class="button button-danger" id="confirmRevokeAll" type="button">Revoke All</button>
         </div>
     </section>
 </div>

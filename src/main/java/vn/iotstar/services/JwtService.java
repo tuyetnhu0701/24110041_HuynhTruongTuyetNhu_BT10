@@ -20,20 +20,39 @@ import vn.iotstar.exceptions.JwtAuthenticationException;
 @Service
 public class JwtService {
 
+    private static final String ISSUER = "iotstar-jwt-nimbus";
+    private static final String TOKEN_TYPE_CLAIM = "token_type";
+
     @Value("${security.jwt.secret-key}")
     private String secretKey;
 
     @Value("${security.jwt.access-expiration}")
     private long accessExpiration;
 
+    @Value("${security.jwt.refresh-expiration}")
+    private long refreshExpiration;
+
+    public String generateAccessToken(UserDetails userDetails) {
+        return buildToken(userDetails, accessExpiration, "ACCESS");
+    }
+
+    public String generateRefreshToken(UserDetails userDetails) {
+        return buildToken(userDetails, refreshExpiration, "REFRESH");
+    }
+
     public String generateToken(UserDetails userDetails) {
+        return generateAccessToken(userDetails);
+    }
+
+    private String buildToken(UserDetails userDetails, long expirationMs, String tokenType) {
         Date now = new Date();
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
                 .subject(userDetails.getUsername())
-                .issuer("iotstar-jwt-nimbus")
+                .issuer(ISSUER)
                 .jwtID(UUID.randomUUID().toString())
                 .issueTime(now)
-                .expirationTime(new Date(now.getTime() + accessExpiration))
+                .expirationTime(new Date(now.getTime() + expirationMs))
+                .claim(TOKEN_TYPE_CLAIM, tokenType)
                 .build();
 
         SignedJWT signedJWT = new SignedJWT(
@@ -53,24 +72,25 @@ public class JwtService {
         return parseAndVerifyClaims(token).getSubject();
     }
 
-    public boolean isTokenValid(String token, UserDetails userDetails) {
-        JWTClaimsSet claimsSet = parseAndVerifyClaims(token);
-        return userDetails.getUsername().equals(claimsSet.getSubject());
-    }
-
-    public long getExpirationTime() {
-        return accessExpiration;
-    }
-
-    private byte[] getSecretKeyBytes() {
-        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
-        if (keyBytes.length < 32) {
-            throw new IllegalStateException("JWT secret key phải có độ dài tối thiểu 32 byte.");
+    public String extractTokenType(String token) {
+        try {
+            return parseAndVerifyClaims(token).getStringClaim(TOKEN_TYPE_CLAIM);
+        } catch (ParseException exception) {
+            throw new JwtAuthenticationException("JWT không đúng định dạng.", exception);
         }
-        return keyBytes;
     }
 
-    private JWTClaimsSet parseAndVerifyClaims(String token) {
+    public boolean isTokenValid(String token, UserDetails userDetails, String expectedType) {
+        JWTClaimsSet claimsSet = parseAndVerifyClaims(token);
+        try {
+            return userDetails.getUsername().equals(claimsSet.getSubject())
+                    && expectedType.equals(claimsSet.getStringClaim(TOKEN_TYPE_CLAIM));
+        } catch (ParseException exception) {
+            throw new JwtAuthenticationException("JWT không đúng định dạng.", exception);
+        }
+    }
+
+    public JWTClaimsSet parseAndVerifyClaims(String token) {
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
             if (!JWSAlgorithm.HS256.equals(signedJWT.getHeader().getAlgorithm())) {
@@ -89,5 +109,25 @@ public class JwtService {
         } catch (ParseException | JOSEException exception) {
             throw new JwtAuthenticationException("JWT không đúng định dạng.", exception);
         }
+    }
+
+    public long getAccessExpirationTime() {
+        return accessExpiration;
+    }
+
+    public long getRefreshExpirationTime() {
+        return refreshExpiration;
+    }
+
+    public long getExpirationTime() {
+        return getAccessExpirationTime();
+    }
+
+    private byte[] getSecretKeyBytes() {
+        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("JWT secret key phải có độ dài tối thiểu 32 byte.");
+        }
+        return keyBytes;
     }
 }

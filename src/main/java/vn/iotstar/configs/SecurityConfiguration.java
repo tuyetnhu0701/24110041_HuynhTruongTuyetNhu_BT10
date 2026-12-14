@@ -34,9 +34,14 @@ public class SecurityConfiguration {
                         (request, response, authenticationException) -> writeUnauthorized(response)))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(
-                                "/", "/login", "/register", "/user/**", "/auth/**",
+                                "/", "/login", "/register", "/user/**",
+                                "/auth/signup", "/auth/login", "/auth/refresh-token",
                                 "/css/**", "/js/**", "/images/**", "/error")
                         .permitAll()
+                        .requestMatchers(
+                                "/auth/logout", "/auth/revoke", "/auth/revoke-all",
+                                "/auth/tokens", "/users/**")
+                        .authenticated()
                         .anyRequest()
                         .authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -1,7 +1,8 @@
 package vn.iotstar.exceptions;
 
-import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
+import com.nimbusds.jose.JOSEException;
+import java.text.ParseException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,8 +20,8 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, "Email hoặc mật khẩu không chính xác.");
     }
 
-    @ExceptionHandler({JwtException.class, JwtAuthenticationException.class})
-    public ProblemDetail handleJwtException(RuntimeException exception) {
+    @ExceptionHandler({JwtAuthenticationException.class, ParseException.class, JOSEException.class})
+    public ProblemDetail handleJwtException(Exception exception) {
         return problem(HttpStatus.UNAUTHORIZED, "JWT không hợp lệ hoặc đã hết hạn.");
     }
 

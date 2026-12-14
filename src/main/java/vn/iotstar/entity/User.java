@@ -36,7 +36,7 @@ public class User implements UserDetails {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(nullable = true, columnDefinition = "nvarchar(500)")
+    @Column(nullable = true, columnDefinition = "nvarchar(max)")
     private String images;
 
     @JsonIgnore

@@ -17,4 +17,11 @@ public class UserService {
     public List<User> allUsers() {
         return userRepository.findAll();
     }
+
+    public User updateAvatar(String email, String images) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng."));
+        user.setImages(images);
+        return userRepository.save(user);
+    }
 }

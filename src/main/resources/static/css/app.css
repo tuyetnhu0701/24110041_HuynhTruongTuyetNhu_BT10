@@ -432,6 +432,31 @@ h1 {
     padding: 5px 8px;
 }
 
+.token-credential + .token-credential {
+    margin-top: 12px;
+}
+
+.token-label {
+    color: #64748b;
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0 0 6px 2px;
+}
+
+.token-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    justify-content: flex-end;
+    margin-top: 13px;
+}
+
+.token-actions .button {
+    font-size: 12px;
+    min-height: 34px;
+}
+
 .section-heading .button {
     font-size: 12px;
     min-height: 34px;
@@ -510,6 +535,22 @@ h1 {
     width: 100%;
 }
 
+.token-table {
+    min-width: 760px;
+}
+
+.table-token-preview {
+    color: #475569;
+    display: inline-block;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 10px;
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 .users-table th {
     background: #f8fafc;
     color: #64748b;
@@ -531,6 +572,57 @@ h1 {
 .empty-state {
     color: #64748b !important;
     text-align: center;
+}
+
+.token-type-badge,
+.token-status-badge {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 7px;
+    white-space: nowrap;
+}
+
+.token-type-access {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+.token-type-refresh {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+    color: #6d28d9;
+}
+
+.token-status-active {
+    background: #ecfdf3;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.token-status-revoked {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
+.token-revoke-button {
+    background: #fff;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: #b91c1c;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 5px 8px;
+}
+
+.token-revoke-button:hover {
+    background: #fff1f2;
 }
 
 .is-hidden {

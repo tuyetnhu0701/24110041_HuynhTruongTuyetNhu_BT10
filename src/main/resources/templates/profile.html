@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hồ sơ cá nhân | BT10 JWT</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="card profile-card" id="profile">
+    <header class="profile-header">
+        <div class="avatar" id="profileAvatar" aria-label="Ảnh đại diện">
+            <img class="is-hidden" alt="Ảnh đại diện">
+            <span class="avatar-fallback">?</span>
+        </div>
+        <div class="profile-heading">
+            <h1 id="profileName">Đang tải hồ sơ…</h1>
+            <p id="profileEmail"></p>
+        </div>
+        <span class="status-badge">JWT Active</span>
+        <div class="profile-actions">
+            <button class="button button-logout" id="logout" type="button">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div id="profileAlert" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+    <section class="profile-section" aria-labelledby="accountHeading">
+        <div class="section-heading">
+            <h2 id="accountHeading">Thông tin tài khoản</h2>
+        </div>
+        <div class="account-grid">
+            <div class="info-item">
+                <span class="info-label">ID</span>
+                <span class="info-value" id="accountId">—</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Họ và tên</span>
+                <span class="info-value" id="accountFullName">—</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Email</span>
+                <span class="info-value" id="accountEmail">—</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Ngày tạo</span>
+                <span class="info-value" id="accountCreatedAt">—</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="tokenHeading">
+        <div class="section-heading">
+            <h2 id="tokenHeading">JWT Access Token</h2>
+        </div>
+        <div class="token-box">
+            <code class="token-value" id="tokenValue"></code>
+            <button class="button button-secondary" id="copyToken" type="button">Copy Token</button>
+        </div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="usersHeading">
+        <div class="section-heading">
+            <h2 id="usersHeading">Danh sách người dùng</h2>
+            <button class="button button-secondary" id="reloadUsers" type="button">Tải lại</button>
+        </div>
+        <div class="table-wrap">
+            <table class="users-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Ngày tạo</th>
+                </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                <tr><td class="empty-state" colspan="4">Đang tải danh sách…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/js/mainjs.js"></script>
+</body>
+</html>

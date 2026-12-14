@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng ký | BT10 JWT</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="card auth-card">
+    <span class="brand-badge">BT10 · JWT</span>
+    <h1>Tạo tài khoản</h1>
+    <p class="subtitle">Điền thông tin để bắt đầu sử dụng.</p>
+    <div id="registerAlert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+    <form id="Register">
+        <div class="form-field">
+            <label for="fullName">Họ và tên</label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Nguyễn Văn An" required>
+        </div>
+        <div class="form-field">
+            <label for="registerEmail">Email</label>
+            <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        </div>
+        <div class="form-field">
+            <label for="registerPassword">Mật khẩu</label>
+            <div class="password-field">
+                <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" placeholder="Ít nhất 6 ký tự" required>
+                <button class="password-toggle" type="button" aria-controls="registerPassword" aria-label="Hiện mật khẩu">Hiện</button>
+            </div>
+        </div>
+        <button class="button button-primary button-full" type="submit">Đăng ký</button>
+    </form>
+    <p class="form-footer">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
+</main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/js/mainjs.js"></script>
+</body>
+</html>
